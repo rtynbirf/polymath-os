@@ -12,7 +12,7 @@ name: "🛡 ЖИВОЙ ЩИТ — README самоверифицируется"
 
 on:
   schedule:
-    - cron: "17 3 * * 0" # воскресенье 03:17 UTC — свободный слот: пульс 04:17, рой 05:30+
+    - cron: "34 5 * * 0" # воскресенье 03:17 UTC — свободный слот: пульс 04:17, рой 05:30+
   workflow_dispatch: # ручной пересчёт: gh workflow run living-shield.yml
 
 permissions: read-all

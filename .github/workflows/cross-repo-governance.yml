@@ -12,7 +12,7 @@ name: Cross-Repo Governance
 
 on:
   schedule:
-    - cron: "0 3 * * 2" # every Tuesday 03:00 UTC
+    - cron: "38 5 * * 2" # every Tuesday 03:00 UTC
   workflow_dispatch:
 
 permissions: read-all

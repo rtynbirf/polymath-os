@@ -8,7 +8,7 @@ name: LLM Integration
 on:
   schedule:
     # Monday 04:00 UTC — after the sovereignty drill window
-    - cron: "0 4 * * 1"
+    - cron: "35 6 * * 1"
   workflow_dispatch: {}
 
 permissions: read-all

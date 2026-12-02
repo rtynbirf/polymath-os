@@ -8,7 +8,7 @@ on:
   push:
     paths: [security-insights.yml, .github/workflows/security-insights.yml]
   schedule:
-    - cron: "23 4 17 * *" # месячная ревизия freshness
+    - cron: "44 6 17 * *" # месячная ревизия freshness
   workflow_dispatch: {}
 
 permissions:
