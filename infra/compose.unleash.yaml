@@ -41,7 +41,7 @@ services:
     environment:
       POSTGRES_DB: unleash
       POSTGRES_USER: ${UNLEASH_DB_USER:-unleash}
-      POSTGRES_PASSWORD: ${{UNLEASH_DB_PASSWORD:?обязательная переменная UNLEASH_DB_PASSWORD (см. infra/.env.example)}
+      POSTGRES_PASSWORD: ${UNLEASH_DB_PASSWORD:?обязательная переменная UNLEASH_DB_PASSWORD (см. infra/.env.example)}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${UNLEASH_DB_USER:-unleash} -d unleash"]
       interval: 30s
@@ -57,7 +57,7 @@ services:
     volumes:
       - unleash-data:/data
     environment:
-      DATABASE_URL: postgres://${UNLEASH_DB_USER:-unleash}:${{UNLEASH_DB_PASSWORD:?обязательная переменная UNLEASH_DB_PASSWORD (см. infra/.env.example)}@postgres-unleash:5432/unleash
+      DATABASE_URL: postgres://${UNLEASH_DB_USER:-unleash}:${UNLEASH_DB_PASSWORD:?обязательная переменная UNLEASH_DB_PASSWORD (см. infra/.env.example)}@postgres-unleash:5432/unleash
       INIT_ADMIN_API_TOKENS: ${UNLEASH_INIT_TOKEN:-*.some-secret-key-change-me}
       INIT_CLIENT_API_TOKENS: ${UNLEASH_CLIENT_TOKEN:-default-environment-token-change-me}
     depends_on:

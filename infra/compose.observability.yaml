@@ -185,7 +185,7 @@ services:
     environment:
       POSTGRES_DB: glitchtip
       POSTGRES_USER: ${GLITCHTIP_DB_USER:-glitchtip}
-      POSTGRES_PASSWORD: ${{GLITCHTIP_DB_PASSWORD:?обязательная переменная GLITCHTIP_DB_PASSWORD (см. infra/.env.example)}
+      POSTGRES_PASSWORD: ${GLITCHTIP_DB_PASSWORD:?обязательная переменная GLITCHTIP_DB_PASSWORD (см. infra/.env.example)}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${GLITCHTIP_DB_USER:-glitchtip} -d glitchtip"]
       interval: 30s
@@ -202,7 +202,7 @@ services:
     volumes:
       - glitchtip-data:/data
     environment:
-      DATABASE_URL: postgres://${GLITCHTIP_DB_USER:-glitchtip}:${{GLITCHTIP_DB_PASSWORD:?обязательная переменная GLITCHTIP_DB_PASSWORD (см. infra/.env.example)}@postgres-glitchtip:5432/glitchtip
+      DATABASE_URL: postgres://${GLITCHTIP_DB_USER:-glitchtip}:${GLITCHTIP_DB_PASSWORD:?обязательная переменная GLITCHTIP_DB_PASSWORD (см. infra/.env.example)}@postgres-glitchtip:5432/glitchtip
       SECRET_KEY: ${GLITCHTIP_SECRET_KEY:-please-change-me-in-prod}
       PORT: "8000"
       DJANGO_SETTINGS_MODULE: glitchtip.settings
