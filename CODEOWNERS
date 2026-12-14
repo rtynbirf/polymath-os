@@ -1,0 +1,3 @@
+# CODEOWNERS тела «polymath-os» — владельцы обязательны к ревью
+*       @rtynbirf
+/.github/  @rtynbirf
