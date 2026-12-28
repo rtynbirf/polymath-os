@@ -6,7 +6,7 @@ report. The four proofs:
 
     Proof 1: Hash-chain integrity      (ADR-0021, decree_log.verify)
     Proof 2: Trust anchor match         (ADR-0029 §9, IAEA pattern)
-    Proof 3: Ed25519 signatures        (ADR-0034, decree_signatures)
+    Proof 3: Ed25519 signatures        (ADR-0031, decree_signing)
     Proof 4: Evidence Ledger completeness (ADR-0019, sqlite_ledger)
 
 Each proof uses a different module / different storage / different
@@ -19,7 +19,7 @@ Per ADR-0006 (falsifiable self-properties): every claim is testable.
 Per ADR-0036: the framework is the synthesis of four pillars.
 
 This module is fail-closed by design:
-- If `decree_signatures` is not installed (the proposed ADR-0034
+- If `decree_signing` is not installed (the proposed ADR-0031
   module), Proof 3 returns status='skipped' (NOT 'failed'). The
   audit can still pass if the other three proofs verify.
 - If no `ledger` is supplied, Proof 4 returns status='skipped'.
@@ -54,21 +54,15 @@ if str(_SRC) not in sys.path:
 # external seal that ships with every DecreeLog since v3.x.0.
 from trust_anchor import verify_trust_anchor  # noqa: E402
 
-# Proof 3 (Ed25519 signatures) is OPTIONAL — the `decree_signatures`
-# module is a proposed-but-not-yet-implemented module from ADR-0034.
-# We try-import it; if absent, Proof 3 reports status='skipped'.
-# This is the same fail-closed-with-honest-status pattern that
-# webrtc_adapter.py uses for `aiortc` (Tier 2 dependency).
+# Proof 3 uses the existing ADR-0031 signing implementation.
+# It is optional only for deployments that intentionally omit that module;
+# the audit must call its real DB-backed API rather than a parallel adapter.
 try:
-    from decree_signatures import (  # type: ignore
-        verify_decree_signature as _verify_decree_signature,
-        load_public_key as _load_public_key,
-    )
-    _HAS_DECREE_SIGNATURES = True
+    from decree_signing import verify_decree_signature as _verify_decree_signature  # noqa: E402
+    _HAS_DECREE_SIGNING = True
 except ImportError:
     _verify_decree_signature = None  # type: ignore
-    _load_public_key = None  # type: ignore
-    _HAS_DECREE_SIGNATURES = False
+    _HAS_DECREE_SIGNING = False
 
 
 # ============================================================
@@ -81,7 +75,7 @@ class ProvenAudit:
     Per ADR-0036, the four proofs are:
         1. Hash-chain integrity  — DecreeLog.verify()
         2. Trust anchor match     — verify_trust_anchor()
-        3. Ed25519 signatures     — decree_signatures.verify_decree_signature()
+        3. Ed25519 signatures     — decree_signing.verify_decree_signature()
         4. Evidence Ledger       — ledger.verify() + event count
 
     Args:
@@ -292,12 +286,12 @@ class ProvenAudit:
         - `public_key_path` is None (caller didn't supply a public key)
         - the decree log is empty (no decrees to verify)
         """
-        if not _HAS_DECREE_SIGNATURES:
+        if not _HAS_DECREE_SIGNING:
             return {
                 "verified": False,
                 "status": "skipped",
                 "detail": (
-                    "decree_signatures module not available in this "
+                    "decree_signing module not available in this "
                     "environment — install per ADR-0034 to enable Proof 3"
                 ),
             }
@@ -321,16 +315,6 @@ class ProvenAudit:
                 ),
             }
 
-        # Load the issuing human's public key.
-        try:
-            public_key_hex = _load_public_key(self.public_key_path)
-        except Exception as exc:
-            return {
-                "verified": False,
-                "status": "failed",
-                "detail": f"failed to load public key: {exc!r}",
-            }
-
         # Verify every decree's signature.
         try:
             all_decrees = self.decree_log.get_all()
@@ -349,18 +333,21 @@ class ProvenAudit:
             }
 
         invalid = []
-        for d in all_decrees:
-            sig = d.get("signature") or d.get("decree_signature")
-            if not sig:
-                invalid.append({"seq": d.get("seq"), "reason": "no signature field"})
+        for decree in all_decrees:
+            seq = decree.get("seq")
+            if not isinstance(seq, int) or isinstance(seq, bool):
+                invalid.append({"seq": seq, "reason": "invalid decree sequence"})
                 continue
             try:
-                ok = bool(_verify_decree_signature(d, sig, public_key_hex))
+                result = _verify_decree_signature(
+                    self.decree_log, seq, pubkey_path=self.public_key_path
+                )
             except Exception as exc:
-                invalid.append({"seq": d.get("seq"), "reason": f"verify raised: {exc!r}"})
+                invalid.append({"seq": seq, "reason": f"verify raised: {exc!r}"})
                 continue
-            if not ok:
-                invalid.append({"seq": d.get("seq"), "reason": "signature invalid"})
+            if not isinstance(result, dict) or not result.get("verified"):
+                reason = result.get("reason", "invalid verification result") if isinstance(result, dict) else "invalid verification result"
+                invalid.append({"seq": seq, "reason": reason})
 
         if invalid:
             detail = (
