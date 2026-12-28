@@ -48,7 +48,7 @@ def _write_audit_keypair(directory: str):
     private_path = os.path.join(directory, "audit-key")
     public_path = os.path.join(directory, "audit-key.pub")
 
-    blob = b"openssh-key-v1\\x00"
+    blob = b"openssh-key-v1\x00"
     blob += _ssh_string(b"none") + _ssh_string(b"none") + _ssh_string(b"")
     blob += (1).to_bytes(4, "big")
     public_wire = _ssh_string(b"ssh-ed25519") + _ssh_string(public)
@@ -65,14 +65,14 @@ def _write_audit_keypair(directory: str):
     encoded = base64.b64encode(blob).decode("ascii")
     lines = [encoded[i:i + 70] for i in range(0, len(encoded), 70)]
     Path(private_path).write_text(
-        "-----BEGIN OPENSSH PRIVATE KEY-----\\n"
-        + "\\n".join(lines)
-        + "\\n-----END OPENSSH PRIVATE KEY-----\\n",
+        "-----BEGIN OPENSSH PRIVATE KEY-----\n"
+        + "\n".join(lines)
+        + "\n-----END OPENSSH PRIVATE KEY-----\n",
         encoding="utf-8",
     )
     public_wire = _ssh_string(b"ssh-ed25519") + _ssh_string(public)
     Path(public_path).write_text(
-        "ssh-ed25519 " + base64.b64encode(public_wire).decode("ascii") + " test\\n",
+        "ssh-ed25519 " + base64.b64encode(public_wire).decode("ascii") + " test\n",
         encoding="utf-8",
     )
     return private_path, public_path
