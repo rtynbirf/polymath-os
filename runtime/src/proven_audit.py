@@ -19,8 +19,7 @@ Per ADR-0006 (falsifiable self-properties): every claim is testable.
 Per ADR-0036: the framework is the synthesis of four pillars.
 
 This module is fail-closed by design:
-- If `decree_signing` is not installed (the proposed ADR-0031
-  module), Proof 3 returns status='skipped' (NOT 'failed'). The
+- If `decree_signing` is unavailable in the deployment, Proof 3 returns status='skipped' (NOT 'failed'). The
   audit can still pass if the other three proofs verify.
 - If no `ledger` is supplied, Proof 4 returns status='skipped'.
 - If `verify_trust_anchor` cannot find the anchor file, Proof 2
@@ -292,7 +291,7 @@ class ProvenAudit:
                 "status": "skipped",
                 "detail": (
                     "decree_signing module not available in this "
-                    "environment — use the existing ADR-0031 signer and supply the PID=1 public key"
+                    "environment — supply the PID=1 public key path to enable Proof 3"
                 ),
             }
 
