@@ -81,7 +81,7 @@ class ProvenAudit:
     Args:
         decree_log: a DecreeLog instance (the system being audited).
         public_key_path: optional path to the human's Ed25519 public
-            key file. When provided AND `decree_signatures` is
+            key file. When provided AND `decree_signing` is
             importable, Proof 3 runs; otherwise Proof 3 is skipped.
         ledger: optional EvidenceLedger / SQLiteEvidenceLedger
             instance. When provided, Proof 4 runs; otherwise skipped.
@@ -281,7 +281,7 @@ class ProvenAudit:
         produce valid signatures on the re-issued decrees.
 
         This proof is SKIPPED (not failed) when:
-        - the `decree_signatures` module is not installed (the
+        - the `decree_signing` module is not installed (the
           proposed ADR-0034 module is not yet implemented)
         - `public_key_path` is None (caller didn't supply a public key)
         - the decree log is empty (no decrees to verify)
@@ -509,9 +509,9 @@ class ProvenAudit:
             if status == "SKIPPED":
                 # Add a Hint line explaining how to enable the proof.
                 detail = proof.get("detail", "")
-                if "decree_signatures module not available" in detail:
+                if "decree_signing module not available" in detail:
                     lines.append(
-                        "  Hint:   install PyNaCl + decree_signatures.py "
+                        "  Hint:   install PyNaCl + decree_signing.py "
                         "(per ADR-0034) to enable Proof 3"
                     )
                 elif "public_key_path not supplied" in detail:
