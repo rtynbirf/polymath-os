@@ -280,8 +280,7 @@ class ProvenAudit:
         produce valid signatures on the re-issued decrees.
 
         This proof is SKIPPED (not failed) when:
-        - the `decree_signing` module is not installed (the
-          existing ADR-0031 signing module is not yet implemented)
+        - the `decree_signing` module is unavailable in the deployment
         - `public_key_path` is None (caller didn't supply a public key)
         - the decree log is empty (no decrees to verify)
         """
@@ -305,12 +304,12 @@ class ProvenAudit:
                 ),
             }
 
-        if not os.path.exists(self.public_key_path):
+        if not os.path.isfile(self.public_key_path):
             return {
                 "verified": False,
-                "status": "skipped",
+                "status": "failed",
                 "detail": (
-                    f"public key file not found: {self.public_key_path}"
+                    f"trusted public key file not found: {self.public_key_path}"
                 ),
             }
 
@@ -510,8 +509,8 @@ class ProvenAudit:
                 detail = proof.get("detail", "")
                 if "decree_signing module not available" in detail:
                     lines.append(
-                        "  Hint:   install PyNaCl + decree_signing.py "
-                        "(per ADR-0031) to enable Proof 3"
+                        "  Hint:   supply the PID=1 public key path "
+                        "to enable Proof 3"
                     )
                 elif "public_key_path not supplied" in detail:
                     lines.append(
