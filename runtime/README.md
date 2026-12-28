@@ -4,6 +4,8 @@
 
 > «Эмерджентность» здесь — **проверяемая гипотеза**, а не результат. Что именно доказано и что нет — `docs/LIMITATIONS.md`, как это можно опровергнуть — `docs/EXPERIMENT_PLAN.md`.
 
+**Version boundary:** the executable kernel in `src/singulyar_runtime.py` and its emitted trace identify themselves as **v0.3**. The `v0.6` label used in the root README describes the separate Decree-matching algorithm generation, not the EIR kernel semver. Polymath OS's own release version is tracked separately at the repository root.
+
 ## Запуск (Python 3.10+, без зависимостей)
 ```bash
 python scripts/check.py        # тесты, демо, компиляция, отчёты, контрольные суммы
@@ -19,7 +21,7 @@ python experiments/ablation.py # перегенерировать результ
 | `src/sqlite_ledger.py` | долговечный хэш-связанный журнал (WAL, проверка при открытии, JSONL-экспорт, контрольная точка) |
 | `src/schema_validate.py`, `schemas/` | схемы Intent / Capability / Evidence + валидатор (fail-closed подмножество) |
 | `experiments/ablation.py` | лестница абляции B0→B3→EIR на 14 сценариях, генерация результатов |
-| `tests/` | 40 тестов, включая реальную смерть процесса (`os._exit`) между эффектом и записью |
+| `tests/` | runtime test suite; актуальное число обнаруженных тестов печатается запуском `scripts/check.py` и не фиксируется в документации |
 | `docs/AUDIT_POLYMATH.md` | аудит отчёта Polymath OS, RUNBOOK и самоаудит v0.2: замечание → альтернатива → проверка |
 | `docs/RUNBOOK_HARDENED.md` | усиленный RUNBOOK с предусловиями, проверкой результата и недостающими процедурами |
 | `docs/TECHNICAL_SPEC.md` | ТЗ: сущности, состояния, инварианты, алгоритм восстановления |
