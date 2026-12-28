@@ -39,7 +39,7 @@ def check(name, fn):
         results.append((name, False, str(e)))
 
 # ============================================================
-# CHECK 1: SINGULYAR EIR v0.6 — все тесты проходят (123 tests, was 40 in v0.3, was 106 in v0.4, was 111 in v0.5)
+# CHECK 1: SINGULYAR EIR runtime suite — all tests discovered by unittest must pass
 # ============================================================
 def check_singulyar_tests():
     runtime = REPO_ROOT / "runtime"
