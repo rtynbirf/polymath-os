@@ -130,7 +130,7 @@ class ProvenAudit:
         # ---- Proof 2: Trust anchor match (ADR-0029 §9, IAEA) ----
         proofs["trust_anchor"] = self._proof2_trust_anchor()
 
-        # ---- Proof 3: Ed25519 signatures (ADR-0034) ----
+        # ---- Proof 3: Ed25519 signatures (ADR-0031) ----
         proofs["signatures"] = self._proof3_signatures()
 
         # ---- Proof 4: Evidence Ledger completeness (ADR-0019) ----
@@ -273,7 +273,7 @@ class ProvenAudit:
             }
 
     def _proof3_signatures(self) -> Dict[str, Any]:
-        """Proof 3: Ed25519 signatures (ADR-0034).
+        """Proof 3: Ed25519 signatures (ADR-0031).
 
         Catches forged decree provenance. Each decree is signed by
         the issuing human's Ed25519 private key at issue time. An
@@ -282,7 +282,7 @@ class ProvenAudit:
 
         This proof is SKIPPED (not failed) when:
         - the `decree_signing` module is not installed (the
-          proposed ADR-0034 module is not yet implemented)
+          existing ADR-0031 signing module is not yet implemented)
         - `public_key_path` is None (caller didn't supply a public key)
         - the decree log is empty (no decrees to verify)
         """
@@ -292,7 +292,7 @@ class ProvenAudit:
                 "status": "skipped",
                 "detail": (
                     "decree_signing module not available in this "
-                    "environment — install per ADR-0034 to enable Proof 3"
+                    "environment — use the existing ADR-0031 signer and supply the PID=1 public key"
                 ),
             }
 
@@ -496,7 +496,7 @@ class ProvenAudit:
             ("PROOF 1: HASH-CHAIN INTEGRITY (ADR-0021)", proofs["hash_chain"]),
             ("PROOF 2: TRUST ANCHOR MATCH (ADR-0029 §9, IAEA pattern)",
              proofs["trust_anchor"]),
-            ("PROOF 3: ED25519 SIGNATURES (ADR-0034)", proofs["signatures"]),
+            ("PROOF 3: ED25519 SIGNATURES (ADR-0031)", proofs["signatures"]),
             ("PROOF 4: EVIDENCE LEDGER COMPLETENESS (ADR-0019)",
              proofs["ledger"]),
         ]
@@ -512,7 +512,7 @@ class ProvenAudit:
                 if "decree_signing module not available" in detail:
                     lines.append(
                         "  Hint:   install PyNaCl + decree_signing.py "
-                        "(per ADR-0034) to enable Proof 3"
+                        "(per ADR-0031) to enable Proof 3"
                     )
                 elif "public_key_path not supplied" in detail:
                     lines.append(
