@@ -877,7 +877,7 @@ extra_checks = [
 ]
 
 checks = [
-    ("01. SINGULYAR EIR v0.6 — all 123 tests pass", check_singulyar_tests),
+    ("01. SINGULYAR EIR runtime suite — all discovered tests pass", check_singulyar_tests),
     ("02. JSON Schemas (Intent/Capability/Evidence) valid", check_schemas),
     ("03. ADRs (0001-0022) well-formed — 22 ADRs total", check_12_adrs),
     ("04. ADRs follow template (Date/Status/Context/Decision/Consequences)", check_adrs),
