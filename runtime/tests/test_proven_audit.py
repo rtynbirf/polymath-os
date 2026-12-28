@@ -470,5 +470,21 @@ class ProvenAuditTests(unittest.TestCase):
             dl.close()
 
 
+
+    # ---------------------------------------------------------------- 7
+    def test_proof3_fails_when_explicit_trusted_key_is_missing(self):
+        """An explicitly requested trust key that is absent is a hard gap."""
+        with tempfile.TemporaryDirectory() as tmp:
+            dl = DecreeLog(str(Path(tmp) / "decrees.db"))
+            dl.issue("decree to verify", category="law")
+            missing_key = str(Path(tmp) / "missing.pub")
+            audit = ProvenAudit(dl, public_key_path=missing_key)
+
+            proof = audit.verify_4_proofs()["proofs"]["signatures"]
+            self.assertEqual(proof["status"], "failed", proof)
+            self.assertIn("trusted public key file not found", proof["detail"])
+            dl.close()
+
+
 if __name__ == "__main__":
     unittest.main()
