@@ -14,11 +14,11 @@ verify the four-proof structure end-to-end:
                                    string with all four PROOF headers
                                    + the SUMMARY line.
 
-Per ADR-0036, Proof 3 (Ed25519) is `skipped` when the
-`decree_signatures` module isn't installed — this is expected in
-environments where ADR-0034 is not yet implemented. The tests
-explicitly assert this skip status (not a hard failure).
+Proof 3 uses the existing ADR-0031 `decree_signing` module. It is
+`skipped` when no trusted public key is supplied; dedicated tests below
+exercise the actual signed and unsigned decree paths.
 """
+import base64
 import os
 import sys
 import tempfile
@@ -31,8 +31,51 @@ if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
 from decree_log import DecreeLog  # noqa: E402
+from decree_signing import ed25519_public_key, issue_signed  # noqa: E402
 from proven_audit import ProvenAudit  # noqa: E402
 from trust_anchor import publish_trust_anchor  # noqa: E402
+
+
+
+def _ssh_string(value: bytes) -> bytes:
+    return len(value).to_bytes(4, "big") + value
+
+
+def _write_audit_keypair(directory: str):
+    """Create a hermetic OpenSSH Ed25519 keypair for ProvenAudit tests."""
+    seed = os.urandom(32)
+    public = ed25519_public_key(seed)
+    private_path = os.path.join(directory, "audit-key")
+    public_path = os.path.join(directory, "audit-key.pub")
+
+    blob = b"openssh-key-v1\\x00"
+    blob += _ssh_string(b"none") + _ssh_string(b"none") + _ssh_string(b"")
+    blob += (1).to_bytes(4, "big")
+    public_wire = _ssh_string(b"ssh-ed25519") + _ssh_string(public)
+    blob += _ssh_string(public_wire)
+    check = os.urandom(4)
+    private = check + check
+    private += _ssh_string(b"ssh-ed25519") + _ssh_string(public)
+    private += _ssh_string(seed + public) + _ssh_string(b"proven-audit-test")
+    pad = 1
+    while len(private) % 8:
+        private += bytes([pad])
+        pad += 1
+    blob += _ssh_string(private)
+    encoded = base64.b64encode(blob).decode("ascii")
+    lines = [encoded[i:i + 70] for i in range(0, len(encoded), 70)]
+    Path(private_path).write_text(
+        "-----BEGIN OPENSSH PRIVATE KEY-----\\n"
+        + "\\n".join(lines)
+        + "\\n-----END OPENSSH PRIVATE KEY-----\\n",
+        encoding="utf-8",
+    )
+    public_wire = _ssh_string(b"ssh-ed25519") + _ssh_string(public)
+    Path(public_path).write_text(
+        "ssh-ed25519 " + base64.b64encode(public_wire).decode("ascii") + " test\\n",
+        encoding="utf-8",
+    )
+    return private_path, public_path
 
 
 class ProvenAuditTests(unittest.TestCase):
@@ -156,9 +199,8 @@ class ProvenAuditTests(unittest.TestCase):
                 "summary": str,
             }
 
-        In environments where ADR-0034 (decree_signatures module) is
-        not yet implemented, Proof 3 returns status='skipped' — this
-        is expected and documented, NOT a hard failure.
+        Without a supplied public key, Proof 3 returns status='skipped';
+        the existing signing module itself is present and importable.
         """
         with tempfile.TemporaryDirectory() as tmp:
             db_path = str(Path(tmp) / "decrees.db")
@@ -386,7 +428,7 @@ class ProvenAuditTests(unittest.TestCase):
                               "report must contain at least one VERIFIED status")
                 self.assertIn("SKIPPED", report,
                                "report must contain at least one SKIPPED status "
-                               "(Proof 3 without decree_signatures module "
+                               "(Proof 3 without a public key "
                                "and/or Proof 4 without a ledger)")
 
                 dl.close()
@@ -395,6 +437,37 @@ class ProvenAuditTests(unittest.TestCase):
                     os.environ.pop("POLYMATH_OS_TRUST_ANCHOR_PATH", None)
                 else:
                     os.environ["POLYMATH_OS_TRUST_ANCHOR_PATH"] = old_env
+
+
+    # ---------------------------------------------------------------- 5
+    def test_proof3_uses_existing_decree_signing_module(self):
+        """A fully signed log is verified through the real ADR-0031 API."""
+        with tempfile.TemporaryDirectory() as tmp:
+            private_key, public_key = _write_audit_keypair(tmp)
+            dl = DecreeLog(str(Path(tmp) / "decrees.db"))
+            issue_signed(dl, "signed decree", key_path=private_key)
+            audit = ProvenAudit(dl, public_key_path=public_key)
+
+            proof = audit.verify_4_proofs()["proofs"]["signatures"]
+            self.assertEqual(proof["status"], "verified", proof)
+            self.assertTrue(proof["verified"], proof)
+            dl.close()
+
+    # ---------------------------------------------------------------- 6
+    def test_proof3_rejects_unsigned_decree_in_mixed_log(self):
+        """An unsigned decree cannot be hidden by another valid signature."""
+        with tempfile.TemporaryDirectory() as tmp:
+            private_key, public_key = _write_audit_keypair(tmp)
+            dl = DecreeLog(str(Path(tmp) / "decrees.db"))
+            dl.issue("unsigned decree", category="observation")
+            issue_signed(dl, "signed decree", key_path=private_key)
+            audit = ProvenAudit(dl, public_key_path=public_key)
+
+            proof = audit.verify_4_proofs()["proofs"]["signatures"]
+            self.assertEqual(proof["status"], "failed", proof)
+            self.assertFalse(proof["verified"], proof)
+            self.assertIn("not_signed", proof["detail"])
+            dl.close()
 
 
 if __name__ == "__main__":
