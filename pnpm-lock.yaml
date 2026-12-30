@@ -32,8 +32,8 @@ importers:
         specifier: ^3.2.0
         version: 3.2.0
       prettier:
-        specifier: ^3.10.1
-        version: 3.10.1
+        specifier: ^3.10.3
+        version: 3.10.3
       turbo:
         specifier: ^2.11.14
         version: 2.11.14
@@ -2043,8 +2043,8 @@ packages:
       preact-render-to-string:
         optional: true
 
-  prettier@3.10.1:
-    resolution: {integrity: sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==}
+  prettier@3.10.3:
+    resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -4674,7 +4674,7 @@ snapshots:
     optionalDependencies:
       preact-render-to-string: 6.8.1(preact@10.29.8)
 
-  prettier@3.10.1: {}
+  prettier@3.10.3: {}
 
   pretty-bytes@7.2.0: {}
 
