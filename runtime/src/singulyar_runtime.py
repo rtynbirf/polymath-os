@@ -1,4 +1,4 @@
-"""SINGULYAR Emergent Intent Runtime kernel, v0.3. Standard library only.
+"""SINGULYAR Emergent Intent Runtime kernel, v0.6. Standard library only.
 
 Design rules enforced here (each has a test):
   * CONFIRMED requires a PASS verdict from an independent postcondition check.
@@ -44,7 +44,7 @@ def _emit_trace(event, **attrs):
             'ts': _time_trace.strftime('%Y-%m-%dT%H:%M:%SZ', _time_trace.gmtime()),
             'trace_id': str(_uuid_trace.uuid4()),
             'event': event,
-            'kernel_version': 'v0.3',
+            'kernel_version': 'v0.6',
             **attrs,
         }
         _sys_trace.stderr.write(_json_trace.dumps(trace, ensure_ascii=False) + chr(10))

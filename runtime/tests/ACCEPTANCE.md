@@ -1,4 +1,4 @@
-# Acceptance criteria → tests (v0.3)
+# Acceptance criteria → tests (v0.6)
 
 | # | Criterion | Test |
 |---|---|---|
