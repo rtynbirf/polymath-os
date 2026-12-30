@@ -48,8 +48,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Verify](https://img.shields.io/badge/make%20verify-33%2F33%20PASS-brightgreen)](./scripts/check.py)
-[![SINGULYAR EIR v0.6](https://img.shields.io/badge/runtime-SINGULYAR%20EIR%20v0.6-blue)](./runtime/)
-[![Tests](https://img.shields.io/badge/tests-295%2F295%20PASS-brightgreen)](./runtime/tests/)
+[![SINGULYAR EIR kernel v0.3](https://img.shields.io/badge/runtime-EIR%20kernel%20v0.3-blue)](./runtime/)
 [![Decrees](https://img.shields.io/badge/decree%20log-7%20foundational%20laws-orange)](./runtime/src/decree_log.py)
 [![CI](https://img.shields.io/badge/CI-5%2F5%20green-brightgreen)](https://github.com/rtynbirf/polymath-os/actions)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/rtynbirf/polymath-os/badge)](https://scorecard.dev/viewer/?uri=github.com/rtynbirf/polymath-os)
@@ -90,7 +89,7 @@ _Замер: 2026-12-27 11:57 UTC · [прогон](https://github.com/rtynbirf/
 | Layer                    | What                                                                                                                               | Code                                                            |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | **Decree Log** (supreme) | Human's word = law. SQLite, hash-chained, append-only. Enforced BEFORE policy.                                                     | `runtime/src/decree_log.py` + `apps/browser/decree-portal.html` |
-| **Layer 5**              | Execution Kernel — preserves intent across executor changes, never claims success without verified state, decree gate above policy | `runtime/` (SINGULYAR EIR v0.6)                                 |
+| **Layer 5**              | Execution Kernel — preserves intent across executor changes, never claims success without verified state, decree gate above policy | `runtime/` (SINGULYAR EIR kernel v0.3; additive decree and adapter features are versioned separately)                                 |
 | **Layer 4**              | DevEx / CI / IaC / Dotfiles / Observability                                                                                        | `infra/`, `Makefile`, `.github/workflows/`, `.devcontainer/`    |
 | **Layer 3**              | Second Brain (PKM) — markdown-first, git-synced, AI-augmented                                                                      | `vault/` (private, canary-tested for default-deny publish)      |
 | **Layer 2**              | AI Workflows — MCP-native (version-pinned, 4 adapters)                                                                             | `tooling/agents/mcp/`                                           |
@@ -131,7 +130,7 @@ cd apps/browser/electron && npm install && npm start
 
 # 7. If you want to develop:
 make bootstrap   # pnpm install + nix develop (optional)
-make test        # runs all tests (295 runtime + MCP coverage)
+make test        # runs the discovered runtime test suite + MCP coverage
 make ci-local    # reproduces CI locally via `act`
 ```
 
@@ -143,7 +142,7 @@ Every claim in this repo is backed by a test or command. `make verify` runs all 
 
 | #   | Claim                                                                                                                         | How to verify                           | Status |
 | --- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------ |
-| 01  | SINGULYAR EIR passes all 295 tests (including real `os._exit` between effect and recording, +12 new for v0.6 phrase matching) | `cd runtime && python scripts/check.py` | ✓      |
+| 01  | SINGULYAR EIR runtime test suite passes (including process-crash durability tests; current count is emitted by the run, not hardcoded) | `cd runtime && python scripts/check.py` | ✓      |
 | 02  | JSON Schemas (Intent / Capability / Evidence) parse and validate                                                              | `python scripts/check.py` (check 02)    | ✓      |
 | 03  | 35 ADRs (0001-0029, 0031-0036) all present                                                                                    | `ls docs/adr/`                          | ✓      |
 | 04  | Every ADR follows template (Date/Status/Context/Decision/Consequences)                                                        | `python scripts/check.py` (check 04)    | ✓      |
@@ -236,7 +235,7 @@ $ node apps/browser/decree-bridge.js check "buy a chromebook"
 ## What you can take
 
 - **The whole repo** — fork it, replace `rtynbirf` with your handle, run `make verify`, you have your own Polymath OS.
-- **`runtime/` alone** — SINGULYAR EIR v0.6 is self-contained, MIT-licensed, zero dependencies (Python 3.10+, standard library only). Drop into your project as the execution kernel.
+- **`runtime/` alone** — SINGULYAR EIR kernel v0.3 is self-contained, MIT-licensed, zero dependencies (Python 3.10+, standard library only). Decree matching v0.6 is a separate feature generation, not the kernel version.
 - **`runtime/src/decree_log.py`** — DecreeLog class (SQLite WAL, hash-chained, append-only). Use as a standalone supreme-law layer in any project.
 - **`apps/browser/decree-portal.html` + `decree-bridge.js`** — drop-in decree portal UI with Node bridge to Python DecreeLog.
 - **Individual ADRs** — each is self-contained, with Context/Decision/Consequences. Copy the pattern.
@@ -278,7 +277,7 @@ Emergence here is a **falsifiable hypothesis**, not a slogan. The ablation ladde
 | [`docs/04-second-brain.md`](./docs/04-second-brain.md)                               | Layer 3 details                                                                              |
 | [`docs/05-devex-ci.md`](./docs/05-devex-ci.md)                                       | Layer 4 details                                                                              |
 | [`docs/runbook/RUNBOOK.md`](./docs/runbook/RUNBOOK.md)                               | Hardened operations runbook                                                                  |
-| [`runtime/README.md`](./runtime/README.md)                                           | Layer 5: SINGULYAR EIR v0.6                                                                  |
+| [`runtime/README.md`](./runtime/README.md)                                           | Layer 5: SINGULYAR EIR kernel v0.3                                                                  |
 | [`runtime/docs/TECHNICAL_SPEC.md`](./runtime/docs/TECHNICAL_SPEC.md)                 | EIR technical spec                                                                           |
 | [`runtime/docs/DECREE_PRODUCTION_DEMO.md`](./runtime/docs/DECREE_PRODUCTION_DEMO.md) | Production decree demo (v3.7.0+)                                                             |
 | [`runtime/docs/EXPERIMENT_RESULTS.md`](./runtime/docs/EXPERIMENT_RESULTS.md)         | Ablation B0→B3→EIR                                                                           |
