@@ -41,17 +41,21 @@ jobs:
           echo "## СТРАЖ КРАСНЫХ · $(date -u +%FT%TZ) · окно с $SINCE" >> "$GITHUB_STEP_SUMMARY"
           FAIL=0
           COUNT=0
+          UNREGISTERED=0
           for id in $(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?per_page=100&status=failure&created=>=$SINCE" --jq '.workflow_runs[].id'); do
             COUNT=$((COUNT+1))
             if grep -q "$id" KNOWN_ISSUES.md; then
               echo "· run $id — записан в ОПИСИ РАН (опровержим)"
             else
-              echo "::error file=KNOWN_ISSUES.md::красный прогон $id не записан в ОПИСИ РАН — молчащий красный (клетка A: 0 молчащих)"
+              echo "::error file=KNOWN_ISSUES.md::красный прогон $id не зарегистрирован в ОПИСИ РАН"
+              UNREGISTERED=$((UNREGISTERED+1))
               FAIL=1
             fi
           done
           {
             echo "красных прогонов в окне: $COUNT"
+            echo "зарегистрировано: $((COUNT-UNREGISTERED))"
+            echo "не зарегистрировано: $UNREGISTERED"
             if [ "$FAIL" = "1" ]; then
               echo "ВЕРДИКТ: ворота не пройдены — есть молчащие красные; каждый красный обязан иметь свой run-id в KNOWN_ISSUES.md"
             else
