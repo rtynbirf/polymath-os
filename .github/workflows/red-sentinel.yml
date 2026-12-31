@@ -46,7 +46,7 @@ jobs:
             if grep -q "$id" KNOWN_ISSUES.md; then
               echo "· run $id — записан в ОПИСИ РАН (опровержим)"
             else
-              echo "::error file=KNOWN_ISSUES.md::красный прогон $id не записан в ОПИСИ РАН — молчащий красный (клетка A: 0 молчащих)"
+              echo "::error file=KNOWN_ISSUES.md::красный прогон $id не записан в ОПИСИ РАН — незарегистрированный красный прогон"
               FAIL=1
             fi
           done
